@@ -4,7 +4,12 @@ A modern, interactive portfolio showcasing backend development expertise with Fa
 
 ## 🚀 Live Demo
 
-[Your Portfolio URL]
+**Deployed on Railway.app**
+
+- Frontend: `https://your-frontend.railway.app`
+- Backend API: `https://your-backend.railway.app`
+
+> Update these URLs after deployment
 
 ## 🎯 Overview
 
@@ -63,34 +68,51 @@ Navigate through 7 stages that mirror real-world DevOps processes:
 - **slowapi**: Rate limiting middleware
 
 ### DevOps & Deployment
-- **Docker**: Containerization for both services
-- **Docker Compose**: Multi-service orchestration
+- **Docker**: Containerized services for consistency
+- **Railway.app**: Production hosting platform
 - **Health Checks**: Service monitoring and reliability
+- **Auto-Deploy**: CI/CD on git push
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Docker and Docker Compose
 - Node.js 18+ (for local development)
 - Python 3.11+ (for backend development)
+- Docker (optional, for local testing)
 
-### One-Command Deployment
+### Local Development
 
 ```bash
 # Clone the repository
 git clone [repository-url]
 cd portfolio
 
-# Start the entire stack
-docker-compose up -d
+# Install frontend dependencies
+npm install
+
+# Install backend dependencies
+cd backend
+pip install -r requirements.txt
+cd ..
+
+# Start frontend (Terminal 1)
+npm run dev
+
+# Start backend (Terminal 2)
+cd backend
+python main.py
 ```
 
 The application will be available at:
 - **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8081
-- **API Health Check**: http://localhost:8081/api/health
-- **API Documentation**: http://localhost:8081/docs
+- **Backend API**: http://localhost:8080
+- **API Health Check**: http://localhost:8080/health
+- **API Documentation**: http://localhost:8080/docs
+
+### Production Deployment
+
+See **[DEPLOY.md](DEPLOY.md)** for step-by-step Railway deployment.
 
 ## 💻 Development Setup
 
@@ -133,12 +155,11 @@ cd backend
 python main.py       # Start server
 uvicorn main:app --reload  # Start with auto-reload
 
-# Docker
-docker-compose up -d              # Start all services
-docker-compose logs -f frontend   # View frontend logs
-docker-compose logs -f backend    # View backend logs
-docker-compose down               # Stop all services
-docker-compose up --build --no-cache  # Rebuild from scratch
+# Docker (for local testing)
+docker build -f Dockerfile.frontend -t frontend .
+docker build -f backend/Dockerfile -t backend ./backend
+docker run -p 3000:3000 frontend
+docker run -p 8080:8080 backend
 ```
 
 ## 📡 API Reference
@@ -219,51 +240,48 @@ FastAPI provides automatic interactive documentation:
 - **Swagger UI**: http://localhost:8081/docs
 - **ReDoc**: http://localhost:8081/redoc
 
-## 🌐 Deployment Options
+## 🌐 Production Deployment
 
-### Option 1: Docker Compose (Recommended)
+### Railway.app (Recommended)
 
-Deploy both frontend and backend together:
+This project is configured for Railway.app deployment with:
+- ✅ Automatic Docker builds
+- ✅ Environment variable management
+- ✅ Auto-deploy on git push
+- ✅ Built-in monitoring and logs
+- ✅ $5 free credit/month
 
-```bash
-docker-compose up -d
-```
+**Quick Deploy:**
+1. Push code to GitHub
+2. Connect repo to Railway
+3. Deploy backend service (set root directory: `backend`)
+4. Deploy frontend service (set root directory: `/`)
+5. Configure environment variables
+6. Done! Your site is live
 
-### Option 2: Separate Deployments
-
-**Frontend (Vercel)**
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel --prod
-```
-
-**Backend (Railway/Render)**
-- Connect your GitHub repository
-- Set build command: `pip install -r requirements.txt`
-- Set start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-
-### Option 3: Cloud Platforms
-
-- **AWS**: ECS for containers, or EC2 with Docker
-- **DigitalOcean**: App Platform or Droplet with Docker
-- **Google Cloud**: Cloud Run for serverless containers
-- **Azure**: Container Instances or App Service
+**Complete Guide:** See [DEPLOY.md](DEPLOY.md)
 
 ### Environment Variables
 
-**Frontend (.env.local)**
-```bash
-NEXT_PUBLIC_API_URL=http://localhost:8081
-```
-
-**Backend**
+**Backend Service (Railway):**
 ```bash
 PORT=8080
-CORS_ORIGIN=http://localhost:3000
+CORS_ORIGIN=https://your-frontend.railway.app
+RAILWAY_ENVIRONMENT=production
 ```
+
+**Frontend Service (Railway):**
+```bash
+NODE_ENV=production
+NEXT_PUBLIC_API_URL=https://your-backend.railway.app
+```
+
+### Alternative Platforms
+
+- **Vercel** (Frontend) + **Render** (Backend): Free tier available
+- **DigitalOcean App Platform**: $10/month for both services
+- **AWS ECS/Fargate**: Enterprise-grade, pay-as-you-go
+- **Google Cloud Run**: Serverless containers
 
 ## 📁 Project Structure
 
@@ -287,35 +305,46 @@ portfolio/
 │   ├── models.py                # Pydantic models
 │   ├── requirements.txt         # Python dependencies
 │   ├── test_backend.py          # API tests
-│   └── Dockerfile               # Backend container
+│   ├── Dockerfile               # Backend container
+│   ├── railway.toml             # Railway backend config
+│   └── .env.example             # Backend env template
 ├── public/                       # Static assets
 │   ├── Roshan-profile.jpg       # Profile image
 │   └── Roshan Tiwari_resume.pdf # Resume document
-├── docker-compose.yml            # Multi-service orchestration
 ├── Dockerfile.frontend           # Frontend container
+├── railway.toml                  # Railway frontend config
+├── .env.example                  # Frontend env template
 ├── package.json                 # Node.js dependencies
 ├── tailwind.config.js           # Tailwind configuration
 ├── tsconfig.json                # TypeScript configuration
+├── DEPLOY.md                     # Railway deployment guide
 └── README.md                    # This documentation
 ```
 
 ## 🔧 Configuration
 
-### Docker Compose Configuration
+### Railway Configuration
 
-The `docker-compose.yml` includes:
-- Health checks for both services
-- Resource limits (memory and CPU)
-- Automatic restart policies
-- Log rotation
-- Network isolation
+Both services include `railway.toml` files:
+- Automatic Docker builds
+- Health check endpoints
+- Restart policies
+- Service-specific settings
 
 ### Next.js Configuration
 
 The `next.config.js` includes:
-- Standalone output for Docker
-- Image optimization
+- Standalone output for optimized Docker builds
+- Image optimization (WebP, AVIF)
 - Environment variable handling
+
+### Backend Configuration
+
+FastAPI configured with:
+- CORS middleware (configurable via env)
+- Rate limiting (5 requests/minute on contact)
+- Health check endpoints
+- Structured logging
 
 ## 🚦 Performance
 
@@ -333,10 +362,10 @@ The `next.config.js` includes:
 - Health check monitoring
 
 ### Docker Optimizations
-- Multi-stage builds for minimal images
-- Resource limits for controlled usage
-- Graceful shutdown handling
-- Log rotation to prevent disk overflow
+- Multi-stage builds for minimal image sizes
+- Alpine Linux base for frontend
+- Slim Python base for backend
+- Optimized layer caching
 
 ## 🧪 Testing
 

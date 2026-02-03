@@ -8,6 +8,7 @@ from datetime import datetime
 import time
 import logging
 import sys
+import os
 from models import (
     ContactRequest, ContactResponse, ErrorResponse,
     HealthResponse, MetricsResponse
@@ -43,16 +44,20 @@ async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
         }
     )
 
-# CORS configuration
+# CORS configuration - Railway will set this via environment variable
+import os
+allowed_origins = os.getenv("CORS_ORIGIN", "*").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Health check endpoint
+@app.get("/health", response_model=HealthResponse)
 @app.get("/api/health", response_model=HealthResponse)
 async def health_check():
     return HealthResponse(
@@ -60,7 +65,7 @@ async def health_check():
         timestamp=datetime.utcnow().isoformat() + "Z",
         version="1.0.0",
         uptime="847d 12h 34m",
-        environment="production",
+        environment=os.getenv("RAILWAY_ENVIRONMENT", "production"),
         services={
             "api": "online",
             "database": "online",
@@ -145,8 +150,9 @@ if __name__ == "__main__":
             sys.exit(1)
     else:
         import uvicorn
-        logger.info("🚀 DevOps Portfolio API server starting on port 8080")
-        logger.info("📊 Health check: http://localhost:8080/api/health")
-        logger.info("📧 Contact endpoint: http://localhost:8080/api/contact")
-        logger.info("📈 Metrics endpoint: http://localhost:8080/api/metrics")
-        uvicorn.run(app, host="0.0.0.0", port=8080)
+        port = int(os.getenv("PORT", 8080))
+        logger.info(f"🚀 DevOps Portfolio API server starting on port {port}")
+        logger.info(f"📊 Health check: http://localhost:{port}/health")
+        logger.info(f"📧 Contact endpoint: http://localhost:{port}/api/contact")
+        logger.info(f"📈 Metrics endpoint: http://localhost:{port}/api/metrics")
+        uvicorn.run(app, host="0.0.0.0", port=port)
